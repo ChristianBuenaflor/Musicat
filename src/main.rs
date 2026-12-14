@@ -102,6 +102,65 @@ static ANDROID_MEDIA: OnceLock<(
 )> = OnceLock::new();
 
 #[cfg(target_os = "android")]
+type AndroidSignInCallback = Box<dyn FnOnce(Result<Option<String>, String>) + Send>;
+
+#[cfg(target_os = "android")]
+static ANDROID_SIGN_IN: OnceLock<std::sync::Mutex<Option<AndroidSignInCallback>>> = OnceLock::new();
+
+#[cfg(target_os = "android")]
+pub(crate) fn start_android_sign_in(
+    callback: impl FnOnce(Result<Option<String>, String>) + Send + 'static,
+) {
+    use jni::refs::Global;
+
+    jni::bind_java_type! {
+        YtmActivity => "org.ytmrs.mobile.YtmActivity",
+        methods {
+            fn start_sign_in {
+                name = "startSignIn",
+                sig = () -> void,
+            }
+        }
+    }
+
+    *ANDROID_SIGN_IN
+        .get_or_init(|| std::sync::Mutex::new(None))
+        .lock()
+        .unwrap() = Some(Box::new(callback));
+
+    let Some(app) = ANDROID_APP
+        .get()
+        .and_then(|app| app.lock().ok()?.as_ref().cloned())
+    else {
+        finish_android_sign_in(Err("Android activity is unavailable".into()));
+        return;
+    };
+    let callback_app = app.clone();
+    app.run_on_java_main_thread(Box::new(move || {
+        let jvm = unsafe { jni::JavaVM::from_raw(callback_app.vm_as_ptr() as _) };
+        if let Err(error) = jvm.attach_current_thread(|env| -> jni::errors::Result<()> {
+            let activity: jni::sys::jobject = callback_app.activity_as_ptr() as _;
+            let activity = unsafe { env.as_cast_raw::<Global<YtmActivity>>(&activity)? };
+            activity.start_sign_in(env)?;
+            Ok(())
+        }) {
+            log::error!("android: couldn't open sign-in: {error:?}");
+            finish_android_sign_in(Err(format!("couldn't open sign-in: {error}")));
+        }
+    }));
+}
+
+#[cfg(target_os = "android")]
+fn finish_android_sign_in(result: Result<Option<String>, String>) {
+    if let Some(callback) = ANDROID_SIGN_IN
+        .get()
+        .and_then(|callback| callback.lock().ok()?.take())
+    {
+        callback(result);
+    }
+}
+
+#[cfg(target_os = "android")]
 pub(crate) fn android_paused() -> bool {
     ANDROID_PAUSED.load(Ordering::Relaxed)
 }
@@ -339,6 +398,29 @@ pub extern "system" fn Java_org_ytmrs_mobile_YtmActivity_onActivityPaused(
 }
 
 #[cfg(target_os = "android")]
+#[unsafe(no_mangle)]
+#[allow(non_snake_case)]
+pub extern "system" fn Java_org_ytmrs_mobile_YtmActivity_onSignInResult(
+    mut env: jni::EnvUnowned<'_>,
+    _activity: jni::objects::JClass<'_>,
+    cookie: jni::objects::JString<'_>,
+) {
+    let result = if cookie.is_null() {
+        Ok(None)
+    } else {
+        match env
+            .with_env(|env| cookie.try_to_string(env).map(Some))
+            .into_outcome()
+        {
+            jni::Outcome::Ok(value) => Ok(value),
+            jni::Outcome::Err(error) => Err(format!("couldn't read sign-in cookies: {error}")),
+            jni::Outcome::Panic(_) => Err("couldn't read sign-in cookies".into()),
+        }
+    };
+    finish_android_sign_in(result);
+}
+
+#[cfg(target_os = "android")]
 pub(crate) fn finish_android_activity() {
     use jni::refs::Global;
 
@@ -442,7 +524,7 @@ fn run(android_app: Option<AndroidApp>) -> eframe::Result {
     let background = std::env::var_os("YTM_BACKGROUND").is_some();
     ui::init_titlebar(&data_dir());
     let mut viewport = egui::ViewportBuilder::default()
-        .with_title("YT Music")
+        .with_title("Musicat")
         .with_app_id("ytm-rs")
         .with_inner_size(DEFAULT_SIZE)
         .with_min_inner_size(MIN_SIZE)

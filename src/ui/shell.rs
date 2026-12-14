@@ -568,6 +568,23 @@ fn logo_name(ui: &mut Ui, logo: &crate::preset::TopBarLook, accent: Color32) -> 
     }
 }
 
+fn musicat_mark(ctx: &egui::Context) -> egui::TextureHandle {
+    let key = egui::Id::unique("musicat-sidebar-mark");
+    ctx.data_mut(|d| d.get_temp::<egui::TextureHandle>(key)).unwrap_or_else(|| {
+        let image = image::load_from_memory(include_bytes!("../../assets/icon/musicat-mark.png"))
+            .expect("bundled Musicat mark must be a valid PNG")
+            .to_rgba8();
+        let size = [image.width() as usize, image.height() as usize];
+        let texture = ctx.load_texture(
+            "musicat-sidebar-mark",
+            egui::ColorImage::from_rgba_unmultiplied(size, image.as_raw()),
+            egui::TextureOptions::LINEAR,
+        );
+        ctx.data_mut(|d| d.insert_temp(key, texture.clone()));
+        texture
+    })
+}
+
 /// One layout for both states, so collapsing animates: the panel narrows while icons
 /// and covers keep their column (24 pt from the left) and the labels fade and clip.
 pub fn sidebar(app: &mut App, ui: &mut Ui) {
@@ -612,16 +629,15 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
             ui.multiply_opacity(a);
         }
         let (r, _) = ui.allocate_exact_size(vec2(32.0, 32.0), Sense::hover());
-        ui.painter().circle_filled(r.center(), 16.0, theme::RED);
-        ui.painter().circle_stroke(r.center(), 9.5, egui::Stroke::new(1.6, Color32::WHITE));
-        widgets::play_triangle(ui, r.center() + vec2(0.5, 0.0), 4.6, Color32::WHITE);
+        let mark = musicat_mark(ui.ctx());
+        ui.painter().image(mark.id(), r, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
         if cfg!(target_os = "macos") {
             ui.multiply_opacity(a);
         }
         ui.add_space(8.0);
         let logo = app.look().app.top_bar.clone();
         let text_r = if logo.logo_text.is_empty() {
-            ui.label(egui::RichText::new("Music").font(theme::bold(22.0)).color(theme::text())).rect
+            ui.label(egui::RichText::new("Musicat").font(theme::bold(22.0)).color(theme::text())).rect
         } else {
             logo_name(ui, &logo, app.accent_color())
         };
@@ -933,7 +949,7 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
             icon_at(ui, pos2(rect.left() + icon_x, rect.center().y), icon::SPARKLES, 18.0, theme::text());
             if a > 0.0 {
                 ui.painter().text(pos2(rect.left() + 46.0, rect.top() + 17.0), Align2::LEFT_CENTER, title, theme::semibold(13.5), theme::with_alpha(theme::text(), a));
-                ui.painter().text(pos2(rect.left() + 46.0, rect.top() + 35.0), Align2::LEFT_CENTER, format!("ytm-rs {v}"), theme::regular(12.0), theme::with_alpha(theme::text(), 0.75 * a));
+                ui.painter().text(pos2(rect.left() + 46.0, rect.top() + 35.0), Align2::LEFT_CENTER, format!("Musicat {v}"), theme::regular(12.0), theme::with_alpha(theme::text(), 0.75 * a));
             }
             if resp.clicked() && available {
                 app.notes_dialog = Some(super::notes::NotesDialog { version: v.clone(), ready: true });

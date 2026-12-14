@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="assets/icon/icon.png" alt="ytm-rs app icon" width="88">
-  <h1>ytm-rs</h1>
+  <img src="assets/icon/icon.png" alt="Musicat app icon" width="88">
+  <h1>Musicat</h1>
   <p><strong>A native YouTube Music player for Android.</strong></p>
   <p>Built with Rust, egui, and rodio. Lightweight and free of an embedded browser.</p>
   <p>
@@ -24,7 +24,7 @@
 
 ## About
 
-ytm-rs is an open-source YouTube Music client with a native interface and audio player. Browse and search without signing in; sign in with Google to access your home feed, library, likes, and history.
+Musicat is an open-source YouTube Music client with a native interface and audio player. Browse and search without signing in; sign in with Google to access your home feed, library, likes, and history.
 
 ## Features
 
@@ -68,7 +68,7 @@ The Listen Together relay in `server/` is a separate Cloudflare Worker. The app 
 - The first song after launch can take a few seconds while YouTube's player initializes.
 - Premium and age-restricted playback depend on account access. Some fallback paths require Node.js; the app can download it when needed.
 - Listen Together relays playback state, not audio. Each listener streams music from YouTube Music.
-- ytm-rs is an unofficial client. Changes to YouTube Music or third-party services can affect playback, sign-in, and lyrics.
+- Musicat is an unofficial client. Changes to YouTube Music or third-party services can affect playback, sign-in, and lyrics.
 
 ## Contributing
 
@@ -85,4 +85,4 @@ Bug reports and ideas are welcome in [GitHub Issues](https://github.com/grapedju
 
 ## License
 
-ytm-rs is licensed under [GPL-3.0](LICENSE).
+Musicat is licensed under [GPL-3.0](LICENSE).

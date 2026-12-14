@@ -14,4 +14,12 @@ public final class MainActivityTest {
         assertFalse(HostPolicy.isTrustedHost("example.org"));
         assertFalse(HostPolicy.isTrustedHost(null));
     }
+
+    @Test
+    public void detectsOnlyNonEmptyYoutubeSessionCookies() {
+        assertTrue(HostPolicy.hasYoutubeSessionCookie("SID=abc; SAPISID=secret"));
+        assertFalse(HostPolicy.hasYoutubeSessionCookie("NOTSAPISID=secret"));
+        assertFalse(HostPolicy.hasYoutubeSessionCookie("SAPISID="));
+        assertFalse(HostPolicy.hasYoutubeSessionCookie(null));
+    }
 }

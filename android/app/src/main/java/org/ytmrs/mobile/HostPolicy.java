@@ -15,4 +15,19 @@ final class HostPolicy {
                 || normalized.equals("google.com")
                 || normalized.endsWith(".google.com");
     }
+
+    static boolean hasYoutubeSessionCookie(String cookieHeader) {
+        if (cookieHeader == null) {
+            return false;
+        }
+        for (String cookie : cookieHeader.split(";")) {
+            int equals = cookie.indexOf('=');
+            if (equals > 0
+                    && cookie.substring(0, equals).trim().equals("SAPISID")
+                    && !cookie.substring(equals + 1).trim().isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
 }

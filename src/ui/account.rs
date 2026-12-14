@@ -106,20 +106,30 @@ impl App {
             return;
         }
         let (backend, busy, ctx) = (self.backend.clone(), self.signing_in.clone(), ctx.clone());
+        let done = move |outcome| {
+            match outcome {
+                crate::login::Outcome::Cookie(c) => backend.request(Req::SetCookie(c)),
+                crate::login::Outcome::Cancelled => {}
+                crate::login::Outcome::Failed(e) => {
+                    backend.report_error(crate::tr!("login-failed", error = e.as_str()))
+                }
+            }
+            busy.store(false, Ordering::Relaxed);
+            ctx.request_repaint();
+        };
+        #[cfg(target_os = "android")]
+        crate::start_android_sign_in(move |result| {
+            done(match result {
+                Ok(Some(cookie)) => crate::login::Outcome::Cookie(cookie),
+                Ok(None) => crate::login::Outcome::Cancelled,
+                Err(error) => crate::login::Outcome::Failed(error),
+            });
+        });
+        #[cfg(not(target_os = "android"))]
         crate::login::spawn(
             crate::login::Site::Google,
             self.backend.login_profile(),
-            move |outcome| {
-                match outcome {
-                    crate::login::Outcome::Cookie(c) => backend.request(Req::SetCookie(c)),
-                    crate::login::Outcome::Cancelled => {}
-                    crate::login::Outcome::Failed(e) => {
-                        backend.report_error(crate::tr!("login-failed", error = e.as_str()))
-                    }
-                }
-                busy.store(false, Ordering::Relaxed);
-                ctx.request_repaint();
-            },
+            done,
         );
     }
 }

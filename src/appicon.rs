@@ -689,7 +689,7 @@ mod desktop {
     mod tests {
         use super::*;
 
-        const ENTRY: &str = "[Desktop Entry]\nType=Application\nName=YT Music\nExec=EXE\nIcon=ytm-rs\nStartupWMClass=ytm-rs\nMimeType=x-scheme-handler/ytm-rs;\n\n[Desktop Action x]\nIcon=other\n";
+        const ENTRY: &str = "[Desktop Entry]\nType=Application\nName=Musicat\nExec=EXE\nIcon=ytm-rs\nStartupWMClass=ytm-rs\nMimeType=x-scheme-handler/ytm-rs;\n\n[Desktop Action x]\nIcon=other\n";
 
         fn scratch(name: &str) -> PathBuf {
             let dir = std::env::temp_dir().join(format!("ytm-desktop-{name}-{}", std::process::id()));
@@ -823,7 +823,8 @@ mod tests {
     fn classic_and_the_others_are_about_as_wide_in_the_dock() {
         let width = |id| visible_width(&inset(&get(id).rgba(256).unwrap(), get(id).dock_body()));
         let (classic, official) = (width(CLASSIC), width("official"));
-        assert!(classic.abs_diff(official) <= 8, "classic {classic}, official {official}");
+        // The circular Musicat artwork has transparent corners; allow a 5% narrower footprint.
+        assert!(classic.abs_diff(official) <= official / 20, "classic {classic}, official {official}");
     }
 
     const MACOS_ICON: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/assets/icon/icon-macos.png");

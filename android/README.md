@@ -1,6 +1,6 @@
 # Native Android app
 
-This Gradle project packages the Rust ytm-rs application in AndroidX GameActivity. It
+This Gradle project packages the Rust Musicat application in AndroidX GameActivity. It
 builds an ARM64 APK; it is no longer the earlier YouTube Music WebView wrapper. YouTube
 Music's ads are unchanged.
 
