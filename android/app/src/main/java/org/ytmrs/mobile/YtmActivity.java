@@ -22,6 +22,18 @@ public final class YtmActivity extends GameActivity {
         }
     }
 
+    @Override
+    protected void onPause() {
+        super.onPause();
+        onActivityPaused(true);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        onActivityPaused(false);
+    }
+
     public void updateMedia(String title, String artist, String album, String cover,
             boolean playing, long positionMs, long durationMs) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
@@ -42,4 +54,6 @@ public final class YtmActivity extends GameActivity {
     }
 
     public static native void onMediaAction(int action, long positionMs);
+
+    public static native void onActivityPaused(boolean paused);
 }

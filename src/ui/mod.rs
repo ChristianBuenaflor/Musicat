@@ -60,6 +60,9 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
+#[cfg(target_os = "android")]
+use std::sync::Mutex;
+
 use crossbeam_channel::Receiver;
 use egui::{Color32, Ui};
 use souvlaki::MediaControlEvent;
@@ -1994,6 +1997,166 @@ fn window_refocused(was_focused: &mut bool, focused: bool) -> bool {
     focused && !previous
 }
 
+impl App {
+    fn sync_media(&mut self, ctx: &egui::Context) {
+        let playing = self.playing() || self.buffering;
+        if let Some(m) = &mut self.media {
+            m.set_direct(
+                self.queue.index.is_some() && self.resume_at.is_none() && !self.jam.guest(),
+            );
+            if self.resume_at.is_none() {
+                m.sync_length(self.audio.status.stream_duration(self.generation));
+            }
+            m.sync(
+                playing,
+                self.buffering,
+                self.resume_at
+                    .unwrap_or_else(|| self.audio.status.position()),
+            );
+            if let Some(wait) = m.sync_volume(self.audio.volume()) {
+                ctx.request_repaint_after(wait);
+            }
+            m.sync_modes(self.queue.shuffled(), self.queue.repeat);
+        }
+    }
+
+    #[cfg(target_os = "android")]
+    fn background_tick(&mut self, ctx: &egui::Context, now: f64) {
+        self.pump(ctx, now);
+        self.sync_sleep();
+        self.sync_staged();
+        if self.audio.status.started(self.generation) {
+            self.stage_next(self.generation);
+        }
+        self.skip_segments(ctx, now);
+        self.keep_looping(ctx);
+        self.sync_media(ctx);
+        jam::tick(self);
+        self.poll_offline_play();
+        self.sync_scrobbles();
+    }
+
+    #[cfg(target_os = "android")]
+    fn background_interval(&self) -> Duration {
+        if self.playing() || self.buffering {
+            Duration::from_millis(100)
+        } else {
+            Duration::from_secs(1)
+        }
+    }
+}
+
+#[cfg(target_os = "android")]
+pub struct AndroidBackgroundApp {
+    app: Arc<Mutex<App>>,
+    stopped: Arc<AtomicBool>,
+    worker: Option<std::thread::JoinHandle<()>>,
+}
+
+#[cfg(target_os = "android")]
+impl AndroidBackgroundApp {
+    pub fn new(app: App, ctx: egui::Context) -> std::io::Result<Self> {
+        let app = Arc::new(Mutex::new(app));
+        let stopped = Arc::new(AtomicBool::new(false));
+        let (wake_tx, wake_rx) = crossbeam_channel::bounded(1);
+        crate::set_android_background_waker(wake_tx).map_err(|_| {
+            std::io::Error::other("Android background playback worker already exists")
+        })?;
+
+        let worker_app = app.clone();
+        let worker_stopped = stopped.clone();
+        let worker = std::thread::Builder::new()
+            .name("android-playback".into())
+            .spawn(move || {
+                let started = std::time::Instant::now();
+                let base_time = ctx.input(|input| input.time);
+                while !worker_stopped.load(std::sync::atomic::Ordering::Relaxed) {
+                    if !crate::android_paused() {
+                        let _ = wake_rx.recv();
+                        continue;
+                    }
+                    let timeout = match worker_app.lock() {
+                        Ok(app) => app.background_interval(),
+                        Err(_) => {
+                            log::error!(
+                                "android: background playback stopped because app state was poisoned"
+                            );
+                            break;
+                        }
+                    };
+                    let _ = wake_rx.recv_timeout(timeout);
+                    if worker_stopped.load(std::sync::atomic::Ordering::Relaxed) {
+                        break;
+                    }
+                    if !crate::android_paused() {
+                        continue;
+                    }
+                    let now = base_time + started.elapsed().as_secs_f64();
+                    let Ok(mut app) = worker_app.lock() else {
+                        log::error!(
+                            "android: background playback stopped because app state was poisoned"
+                        );
+                        break;
+                    };
+                    app.background_tick(&ctx, now);
+                }
+            })?;
+
+        Ok(Self {
+            app,
+            stopped,
+            worker: Some(worker),
+        })
+    }
+}
+
+#[cfg(target_os = "android")]
+impl Drop for AndroidBackgroundApp {
+    fn drop(&mut self) {
+        self.stopped
+            .store(true, std::sync::atomic::Ordering::Relaxed);
+        crate::wake_android_background();
+        if self
+            .worker
+            .take()
+            .is_some_and(|worker| worker.join().is_err())
+        {
+            log::error!("android: background playback worker panicked");
+        }
+    }
+}
+
+#[cfg(target_os = "android")]
+impl eframe::App for AndroidBackgroundApp {
+    fn clear_color(&self, visuals: &egui::Visuals) -> [f32; 4] {
+        self.app.lock().unwrap().clear_color(visuals)
+    }
+
+    fn logic(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
+        self.app.lock().unwrap().logic(ctx, frame);
+    }
+
+    fn ui(&mut self, ui: &mut Ui, frame: &mut eframe::Frame) {
+        self.app.lock().unwrap().ui(ui, frame);
+    }
+
+    fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        self.app.lock().unwrap().raw_input_hook(ctx, raw);
+    }
+
+    fn persist_egui_memory(&self) -> bool {
+        self.app.lock().unwrap().persist_egui_memory()
+    }
+
+    fn save(&mut self, storage: &mut dyn eframe::Storage) {
+        self.app.lock().unwrap().save(storage);
+    }
+
+    fn on_exit(&mut self, gl: Option<&eframe::glow::Context>) {
+        self.app.lock().unwrap().on_exit(gl);
+    }
+}
+
 impl eframe::App for App {
     /// With a window material, nothing under the pages but what they paint.
     fn clear_color(&self, _visuals: &egui::Visuals) -> [f32; 4] {
@@ -2033,22 +2196,8 @@ impl eframe::App for App {
         self.skip_segments(ctx, now);
         self.keep_looping(ctx);
         hotkeys::poll(self, ctx, frame);
-        // System media controls and taskbar buttons follow the player however it changed.
+        self.sync_media(ctx);
         let playing = self.playing() || self.buffering;
-        if let Some(m) = &mut self.media {
-            // Play and pause from the OS skip the frame while they'd do what `toggle` does.
-            m.set_direct(self.queue.index.is_some() && self.resume_at.is_none() && !self.jam.guest());
-            // Not for a song shown without loading, while the last one may still be stopping.
-            if self.resume_at.is_none() {
-                m.sync_length(self.audio.status.stream_duration(self.generation));
-            }
-            // A song not loaded yet is at its start point; the player may still be stopping.
-            m.sync(playing, self.buffering, self.resume_at.unwrap_or_else(|| self.audio.status.position()));
-            if let Some(wait) = m.sync_volume(self.audio.volume()) {
-                ctx.request_repaint_after(wait);
-            }
-            m.sync_modes(self.queue.shuffled(), self.queue.repeat);
-        }
         // No sleep while playing, and the screen stays on for a video on show: this song's
         // (picture in picture keeps the last one's player for a song after it), or for
         // any song with Settings › Playback › Keep the screen on while music plays.

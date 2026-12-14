@@ -74,6 +74,9 @@ use std::sync::{Arc, OnceLock};
 
 use crossbeam_channel::unbounded;
 
+#[cfg(target_os = "android")]
+use std::sync::atomic::{AtomicBool, Ordering};
+
 /// Window size on first launch, and the smallest it may be (points).
 pub const DEFAULT_SIZE: [f32; 2] = [1200.0, 780.0];
 pub const MIN_SIZE: [f32; 2] = [760.0, 480.0];
@@ -87,10 +90,35 @@ type AndroidApp = ();
 static ANDROID_APP: OnceLock<std::sync::Mutex<Option<AndroidApp>>> = OnceLock::new();
 
 #[cfg(target_os = "android")]
+static ANDROID_PAUSED: AtomicBool = AtomicBool::new(false);
+
+#[cfg(target_os = "android")]
+static ANDROID_BACKGROUND_WAKE: OnceLock<crossbeam_channel::Sender<()>> = OnceLock::new();
+
+#[cfg(target_os = "android")]
 static ANDROID_MEDIA: OnceLock<(
     crossbeam_channel::Sender<souvlaki::MediaControlEvent>,
     Arc<dyn Fn() + Send + Sync>,
 )> = OnceLock::new();
+
+#[cfg(target_os = "android")]
+pub(crate) fn android_paused() -> bool {
+    ANDROID_PAUSED.load(Ordering::Relaxed)
+}
+
+#[cfg(target_os = "android")]
+pub(crate) fn set_android_background_waker(
+    tx: crossbeam_channel::Sender<()>,
+) -> Result<(), crossbeam_channel::Sender<()>> {
+    ANDROID_BACKGROUND_WAKE.set(tx)
+}
+
+#[cfg(target_os = "android")]
+pub(crate) fn wake_android_background() {
+    if let Some(tx) = ANDROID_BACKGROUND_WAKE.get() {
+        let _ = tx.try_send(());
+    }
+}
 
 #[cfg(target_os = "android")]
 pub(crate) fn set_android_media_sender(
@@ -299,6 +327,18 @@ pub extern "system" fn Java_org_ytmrs_mobile_YtmActivity_onMediaAction(
 }
 
 #[cfg(target_os = "android")]
+#[unsafe(no_mangle)]
+#[allow(non_snake_case)]
+pub extern "system" fn Java_org_ytmrs_mobile_YtmActivity_onActivityPaused(
+    _env: jni::EnvUnowned<'_>,
+    _activity: jni::objects::JClass<'_>,
+    paused: jni::sys::jboolean,
+) {
+    ANDROID_PAUSED.store(paused, Ordering::Relaxed);
+    wake_android_background();
+}
+
+#[cfg(target_os = "android")]
 pub(crate) fn finish_android_activity() {
     use jni::refs::Global;
 
@@ -499,6 +539,8 @@ fn run(android_app: Option<AndroidApp>) -> eframe::Result {
                 if let Some(c) = CTX.get() {
                     c.request_repaint();
                 }
+                #[cfg(target_os = "android")]
+                wake_android_background();
             };
 
             // Links from later launches arrive over a pipe (first instance only).
@@ -628,7 +670,7 @@ fn run(android_app: Option<AndroidApp>) -> eframe::Result {
                 _ => None,
             };
 
-            Ok(Box::new(ui::App::new(
+            let app = ui::App::new(
                 backend,
                 audio,
                 ui::Channels {
@@ -640,7 +682,11 @@ fn run(android_app: Option<AndroidApp>) -> eframe::Result {
                 bg,
                 cc.storage,
                 language,
-            )))
+            );
+            #[cfg(target_os = "android")]
+            return Ok(Box::new(ui::AndroidBackgroundApp::new(app, ctx.clone())?));
+            #[cfg(not(target_os = "android"))]
+            Ok(Box::new(app))
         }),
     );
     if let Err(error) = &run {
