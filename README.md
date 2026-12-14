@@ -70,7 +70,7 @@ The Listen Together relay in `server/` is a separate Cloudflare Worker. The app 
 
 ## Contributing
 
-Bug reports and ideas are welcome in [GitHub Issues](https://github.com/grapedjuice/ytm-rs/issues); questions belong in [Discussions](https://github.com/grapedjuice/ytm-rs/discussions) or [Discord](https://discord.gg/wj9ycNgHV6). Before opening a pull request, read [`CONTRIBUTING.md`](CONTRIBUTING.md). Translation instructions are in [`TRANSLATING.md`](TRANSLATING.md).
+Bug reports and ideas are welcome in [GitHub Issues](https://github.com/ChristianBuenaflor/YTMrs-mobile/issues). Before opening a pull request, read [`CONTRIBUTING.md`](CONTRIBUTING.md). Translation instructions are in [`TRANSLATING.md`](TRANSLATING.md).
 
 ## Acknowledgements
 
