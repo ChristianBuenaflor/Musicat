@@ -11,10 +11,8 @@
   </p>
   <p>
     <a href="https://grapedjuice.github.io/ytm-rs/">Website</a> ·
-    <a href="https://github.com/grapedjuice/ytm-rs/releases/latest">Downloads</a> ·
+    <a href="https://github.com/grapedjuice/ytm-rs/releases/latest](https://github.com/ChristianBuenaflor/YTMrs-mobile/releases">Downloads</a> ·
     <a href="PRIVACY.md">Privacy</a> ·
-    <a href="https://github.com/grapedjuice/ytm-rs/discussions">Discussions</a> ·
-    <a href="https://discord.gg/wj9ycNgHV6">Discord</a>
   </p>
 </div>
 
