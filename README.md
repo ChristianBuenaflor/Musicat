@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/icon/icon.png" alt="Musicat app icon" width="88">
+  <img src="assets/icon/musicat-mark.png" alt="Musicat logo" width="88">
   <h1>Musicat</h1>
   <p><strong>A native YouTube Music player for Android.</strong></p>
   <p>Built with Rust, egui, and rodio. Lightweight and free of an embedded browser.</p>
