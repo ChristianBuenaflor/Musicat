@@ -59,6 +59,7 @@ mod theme;
 mod transfer;
 mod translate;
 #[cfg_attr(target_os = "android", path = "tray_android.rs")]
+#[cfg_attr(target_os = "ios", path = "tray_ios.rs")]
 mod tray;
 mod turnstile;
 mod ui;
@@ -73,6 +74,11 @@ mod ytmapi;
 use std::sync::{Arc, OnceLock};
 
 use crossbeam_channel::unbounded;
+
+#[cfg(target_os = "ios")]
+unsafe extern "C" {
+    fn musicat_ios_configure_audio() -> bool;
+}
 
 #[cfg(target_os = "android")]
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -446,9 +452,17 @@ pub(crate) fn finish_android_activity() {
     }));
 }
 
-#[cfg(not(target_os = "android"))]
+#[cfg(all(not(target_os = "android"), not(target_os = "ios")))]
 pub fn desktop_main() -> eframe::Result {
     run(None)
+}
+
+#[cfg(target_os = "ios")]
+#[unsafe(no_mangle)]
+pub extern "C" fn musicat_ios_main() {
+    if let Err(error) = run(None) {
+        eprintln!("Musicat: {error:#}");
+    }
 }
 
 fn run(android_app: Option<AndroidApp>) -> eframe::Result {
@@ -525,22 +539,26 @@ fn run(android_app: Option<AndroidApp>) -> eframe::Result {
     ui::init_titlebar(&data_dir());
     let mut viewport = egui::ViewportBuilder::default()
         .with_title("Musicat")
-        .with_app_id("ytm-rs")
-        .with_inner_size(DEFAULT_SIZE)
-        .with_min_inner_size(MIN_SIZE)
-        // Windows, and Linux where the desktop draws none: the app draws its own title
-        // bar (see `ui::titlebar`).
-        .with_decorations(!ui::custom_titlebar())
-        // macOS: its frame, without its title strip; the traffic lights go on the app's
-        // top row (see `ui::titlebar`).
-        .with_fullsize_content_view(ui::titlebar_inset())
-        .with_titlebar_shown(!ui::titlebar_inset())
-        .with_title_shown(!ui::titlebar_inset())
-        .with_icon(
+        .with_app_id("ytm-rs");
+    #[cfg(not(target_os = "ios"))]
+    {
+        viewport = viewport
+            .with_inner_size(DEFAULT_SIZE)
+            .with_min_inner_size(MIN_SIZE)
+            .with_decorations(!ui::custom_titlebar())
+            .with_fullsize_content_view(ui::titlebar_inset())
+            .with_titlebar_shown(!ui::titlebar_inset())
+            .with_title_shown(!ui::titlebar_inset())
+            .with_icon(
             appicon::get(appicon::load(&data_dir()))
                 .icon_data()
                 .expect("bundled icons are valid PNGs"),
-        );
+            );
+    }
+    #[cfg(target_os = "ios")]
+    {
+        viewport = viewport.with_decorations(false);
+    }
     if background {
         viewport = viewport
             .with_position([-4000.0, 0.0])
@@ -672,6 +690,10 @@ fn run(android_app: Option<AndroidApp>) -> eframe::Result {
             );
 
             let (audio_tx, audio_rx) = unbounded();
+            #[cfg(target_os = "ios")]
+            if !unsafe { musicat_ios_configure_audio() } {
+                log::warn!("iOS audio session setup failed; background playback may be unavailable");
+            }
             let audio = audio::spawn(volume, log_volume, device, audio_tx, wake);
 
             let data_dir = data_dir();
@@ -1050,6 +1072,14 @@ pub fn data_dir() -> std::path::PathBuf {
     if let Some(dir) = update::portable_dir() {
         return dir.join("data");
     }
+    #[cfg(target_os = "ios")]
+    {
+        return std::env::var_os("HOME")
+            .map(std::path::PathBuf::from)
+            .expect("no iOS application container")
+            .join("Library/Application Support/ytm-rs");
+    }
+    #[cfg(not(target_os = "ios"))]
     directories::ProjectDirs::from("", "", "ytm-rs")
         .expect("no home directory")
         .data_dir()

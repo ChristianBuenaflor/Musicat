@@ -519,7 +519,7 @@ fn forget_sidebar_w(app: &App) {
 
 /// The rail's width in this theme.
 pub fn rail_w(app: &App) -> f32 {
-    if cfg!(target_os = "android") {
+    if cfg!(any(target_os = "android", target_os = "ios")) {
         0.0
     } else {
         app.look().app.nav_item.rail_px.max(60.0).max(super::titlebar::rail_min())
@@ -618,7 +618,7 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
             ui.add_space(icon_x - 16.0);
         } else {
             ui.add_space(4.0 + shift);
-            let toggle_size = if cfg!(target_os = "android") {
+            let toggle_size = if cfg!(any(target_os = "android", target_os = "ios")) {
                 48.0
             } else {
                 40.0
@@ -655,7 +655,7 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
 
     let mut go_to: Option<Page> = None;
     let look = NavLook::of(app);
-    let nav_h = if cfg!(target_os = "android") {
+    let nav_h = if cfg!(any(target_os = "android", target_os = "ios")) {
         item.height.max(48.0)
     } else if item.rail_labels { lerp(item.height..=item.rail_height.unwrap_or(item.height.max(62.0)), t) } else { lerp(item.height..=item.rail_height.unwrap_or(item.height), t) };
     let p = app.page.clone();
@@ -755,7 +755,7 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
     let list_h = (ui.available_height() - bottom_h).max(0.0);
     let bars = if t > 0.0 { egui::scroll_area::ScrollBarVisibility::AlwaysHidden } else { egui::scroll_area::ScrollBarVisibility::VisibleWhenNeeded };
     ui.allocate_ui(vec2(ui.available_width(), list_h), |ui| {
-        if !app.logged_in {
+        if !app.logged_in && !cfg!(target_os = "ios") {
             // The Library page asks itself (all but Downloads, which needs no account): two
             // prompts side by side would be one too many.
             if matches!(&p, Page::Library(tab) if *tab != LibTab::Downloads) {
@@ -962,7 +962,7 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
         app.restart_to_update(ui.ctx());
     }
     if let Some(page) = go_to {
-        if cfg!(target_os = "android") {
+        if cfg!(any(target_os = "android", target_os = "ios")) {
             collapse_sidebar(app);
         }
         app.actions.push(Action::Go(page));
@@ -1264,7 +1264,7 @@ pub fn top_bar(app: &mut App, ui: &mut Ui) -> Rect {
         }
         ui.add_space(12.0);
 
-        if cfg!(target_os = "android") {
+        if cfg!(any(target_os = "android", target_os = "ios")) {
             let (r, resp) = ui.allocate_exact_size(vec2(48.0, 48.0), Sense::click());
             sidebar_button(app, ui, r, resp);
         }
@@ -1273,7 +1273,7 @@ pub fn top_bar(app: &mut App, ui: &mut Ui) -> Rect {
         // in a narrow window the box gives way rather than run under them.
         let reserve = if in_notch { 0.0 } else { 50.0 } + super::titlebar::right_gap(ui.ctx(), ui.max_rect(), 20.0);
         let narrowest = if compact {
-            if cfg!(target_os = "android") { 140.0 } else { 96.0 }
+            if cfg!(any(target_os = "android", target_os = "ios")) { 140.0 } else { 96.0 }
         } else if super::titlebar::custom() { 120.0 } else { 240.0 };
         let sl = &app.look().app.search_look;
         let (lead, width) = search_box_layout(
@@ -1340,10 +1340,10 @@ pub fn top_bar(app: &mut App, ui: &mut Ui) -> Rect {
         icon_at(ui, pos2(rect.left() + 22.0, rect.center().y), icon::SEARCH, 17.0, search_icon);
         let clearable = !app.search_text.is_empty();
         let busy = app.recognize.busy();
-        let android = cfg!(target_os = "android");
-        let show_recognize = !android || !clearable || busy;
-        let show_clear = clearable && (!android || !busy);
-        let end_inset = if android { 48.0 } else if clearable { 78.0 } else { 46.0 };
+        let mobile = cfg!(any(target_os = "android", target_os = "ios"));
+        let show_recognize = !mobile || !clearable || busy;
+        let show_clear = clearable && (!mobile || !busy);
+        let end_inset = if mobile { 48.0 } else if clearable { 78.0 } else { 46.0 };
         let inner = Rect::from_min_max(pos2(rect.left() + 42.0, rect.top() + 4.0), pos2(rect.right() - end_inset, rect.bottom() - 4.0));
         // Up and Down walk the suggestions (past either end back to what was typed). Taken
         // before the box sees them, where they'd move the caret. Only bare arrows (Shift
@@ -1392,7 +1392,7 @@ pub fn top_bar(app: &mut App, ui: &mut Ui) -> Rect {
         }
         // Recognize song, at the box's end: in the accent while it listens, and a click stops it.
         if show_recognize {
-            let button_size = if android { 48.0 } else { 30.0 };
+            let button_size = if mobile { 48.0 } else { 30.0 };
         let b = Rect::from_center_size(pos2(rect.right() - button_size / 2.0, rect.center().y), Vec2::splat(button_size));
         let name = if busy { crate::tr!("recognize-cancel") } else { crate::tr!("recognize-overline") };
         let resp = named(ui.interact(b, ui.scope_id().with("search-recognize"), Sense::click()), name).on_hover_text(name).on_hover_cursor(egui::CursorIcon::PointingHand);
@@ -1407,8 +1407,8 @@ pub fn top_bar(app: &mut App, ui: &mut Ui) -> Rect {
         }
         }
         if show_clear {
-            let button_size = if android { 48.0 } else { 30.0 };
-            let x = Rect::from_center_size(pos2(rect.right() - if android { 24.0 } else { 57.0 }, rect.center().y), Vec2::splat(button_size));
+            let button_size = if mobile { 48.0 } else { 30.0 };
+            let x = Rect::from_center_size(pos2(rect.right() - if mobile { 24.0 } else { 57.0 }, rect.center().y), Vec2::splat(button_size));
             let resp = named(ui.interact(x, ui.scope_id().with("search-clear"), Sense::click()), crate::tr!("nav-clear-search")).on_hover_cursor(egui::CursorIcon::PointingHand);
             let h = theme::anim_bool(ui.ctx(), resp.id.with("h"), resp.hovered(), 0.15);
             if h > 0.0 {

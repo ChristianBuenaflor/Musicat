@@ -1314,7 +1314,7 @@ impl App {
             window_hidden: false,
             good_window: get("window"),
             sidebar_collapsed: get("sidebar_collapsed").map_or_else(
-                || cfg!(target_os = "android") && !crate::preset::active().app.nav_item.rail,
+                || cfg!(any(target_os = "android", target_os = "ios")) && !crate::preset::active().app.nav_item.rail,
                 |v| v == "1"),
             update_checked: None,
             update_announced: false,
@@ -2568,21 +2568,21 @@ impl eframe::App for App {
             // As wide as it's drawn: the rail's width once collapsed.
             let full_side = shell::sidebar_w(self, &ctx);
             let collapse = shell::sidebar_collapse(self, &ctx);
-            let side_w = if cfg!(target_os = "android") {
+            let side_w = if cfg!(any(target_os = "android", target_os = "ios")) {
                 0.0
             } else {
                 full_side - (full_side - shell::rail_w(self)) * collapse
             };
             let side = egui::Panel::left("nav").resizable(false)
                 .exact_size(side_w)
-                .frame(if cfg!(target_os = "android") {
+                .frame(if cfg!(any(target_os = "android", target_os = "ios")) {
                     egui::Frame::NONE
                 } else {
                     side_frame
                 })
                 .show_separator_line(false)
                 .show(ui, |ui| {
-                    if !cfg!(target_os = "android") {
+                    if !cfg!(any(target_os = "android", target_os = "ios")) {
                     if let (Some([a, px]), Some(bg)) = (app_style.nav_item.cover_tint.filter(|_| !light && !self.flat_bg), self.bg.as_ref()) {
                         // The cover's blur showing through the top of the sidebar, fading out.
                         let r = ui.max_rect().expand2(egui::vec2(14.0, 0.0));
@@ -2595,7 +2595,7 @@ impl eframe::App for App {
                 }
                 });
             // Once it's all the way open, and Now Playing isn't over it: its edge drags.
-            if !cfg!(target_os = "android")
+            if !cfg!(any(target_os = "android", target_os = "ios"))
                 && collapse < 0.01 && !shell::is_rail(self) && (np == 0.0 || shell::sidebar_resizing(&ctx)) {
                 shell::sidebar_resize_handle(self, &ctx, side.response.rect - side_frame.outer_margin);
             } else {
@@ -2670,19 +2670,19 @@ impl eframe::App for App {
                     row.set_clip_rect(egui::Rect::from_min_max(screen.min, panel.max));
                     shell::top_bar(self, &mut row)
                 });
-            if cfg!(target_os = "android") && collapse < 1.0 {
+            if cfg!(any(target_os = "android", target_os = "ios")) && collapse < 1.0 {
                 let drawer_area = screen.with_max_y(screen.bottom() - self.bar_height());
                 let drawer = egui::Rect::from_min_size(
                     drawer_area.min,
                     egui::vec2(full_side * (1.0 - collapse), drawer_area.height())
                 );
-                egui::Area::new(egui::Id::unique("android-nav-drawer"))
+                egui::Area::new(egui::Id::unique("mobile-nav-drawer"))
                     .order(egui::Order::Foreground)
                     .fixed_pos(drawer_area.min)
                     .show(&ctx, |ui| {
                         let dismiss = ui.interact(
                             drawer_area,
-                            egui::Id::unique("android-nav-dismiss"),
+                            egui::Id::unique("mobile-nav-dismiss"),
                             egui::Sense::click()
                         );
                         ui.painter().rect_filled(

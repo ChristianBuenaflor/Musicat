@@ -537,10 +537,14 @@ fn composer(ui: &mut Ui, st: &mut State, signed_in: bool, photo: Option<&str>, r
     let x = avatar.right() + 12.0;
     let mut h = 40.0;
     if !signed_in {
-        text_at(ui, pos2(x, top + 11.0), crate::tr!("comment-sign-in"), theme::regular(14.0), theme::text(), right - x - 120.0);
-        let r = Rect::from_min_max(pos2(x, top + 1.0), pos2(right, top + 39.0));
-        if pills(ui, r, &[(crate::tr!("nav-sign-in"), true, true)])[0] {
-            acts.push(Act::SignIn);
+        if cfg!(target_os = "ios") {
+            text_at(ui, pos2(x, top + 11.0), crate::tr!("ios-account-unavailable"), theme::regular(14.0), theme::text_dim(), right - x);
+        } else {
+            text_at(ui, pos2(x, top + 11.0), crate::tr!("comment-sign-in"), theme::regular(14.0), theme::text(), right - x - 120.0);
+            let r = Rect::from_min_max(pos2(x, top + 1.0), pos2(right, top + 39.0));
+            if pills(ui, r, &[(crate::tr!("nav-sign-in"), true, true)])[0] {
+                acts.push(Act::SignIn);
+            }
         }
     } else if st.create_params.is_some() {
         let f = Rect::from_min_max(pos2(x, top), pos2(right, top + 40.0));
@@ -715,16 +719,21 @@ fn reply_box(ui: &mut Ui, st: &mut State, c: &Comment, thread: &str, x: f32, sig
         }
         38.0 + 46.0
     } else {
-        text_at(ui, pos2(x, top + 11.0), crate::tr!("comment-sign-in-reply"), theme::regular(14.0), theme::text(), right - x - 200.0);
-        let r = Rect::from_min_max(pos2(x, top + 1.0), pos2(right, top + 39.0));
-        let b = pills(ui, r, &[(crate::tr!("ui-cancel"), false, true), (crate::tr!("nav-sign-in"), true, true)]);
-        if b[0] {
-            acts.push(Act::CancelReply);
+        if cfg!(target_os = "ios") {
+            text_at(ui, pos2(x, top + 11.0), crate::tr!("ios-account-unavailable"), theme::regular(14.0), theme::text_dim(), right - x);
+            40.0
+        } else {
+            text_at(ui, pos2(x, top + 11.0), crate::tr!("comment-sign-in-reply"), theme::regular(14.0), theme::text(), right - x - 200.0);
+            let r = Rect::from_min_max(pos2(x, top + 1.0), pos2(right, top + 39.0));
+            let b = pills(ui, r, &[(crate::tr!("ui-cancel"), false, true), (crate::tr!("nav-sign-in"), true, true)]);
+            if b[0] {
+                acts.push(Act::CancelReply);
+            }
+            if b[1] {
+                acts.push(Act::SignIn);
+            }
+            40.0
         }
-        if b[1] {
-            acts.push(Act::SignIn);
-        }
-        40.0
     };
     ui.allocate_rect(Rect::from_min_max(pos2(x, top), pos2(right, top + h + 12.0)), Sense::hover());
 }

@@ -466,7 +466,7 @@ fn retime_settled(video_id: &str, wait: impl FnOnce()) -> bool {
 }
 
 /// Ask for a new folder (the system picker, on its own thread).
-#[cfg(not(target_os = "android"))]
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 pub fn pick_folder(ctx: &egui::Context) {
     let ctx = ctx.clone();
     std::thread::spawn(move || {
@@ -481,9 +481,9 @@ pub fn pick_folder(ctx: &egui::Context) {
     });
 }
 
-#[cfg(target_os = "android")]
+#[cfg(any(target_os = "android", target_os = "ios"))]
 pub fn pick_folder(_: &egui::Context) {
-    log::warn!("changing the downloads folder is not supported on Android yet");
+    log::warn!("changing the downloads folder is not supported on mobile yet");
 }
 
 pub fn open_folder() {
@@ -505,8 +505,10 @@ pub fn open_dir(dir: &Path) {
     }
     #[cfg(target_os = "macos")]
     let _ = std::process::Command::new("open").arg(dir).spawn();
-    #[cfg(all(unix, not(target_os = "macos")))]
+    #[cfg(all(unix, not(any(target_os = "macos", target_os = "ios"))))]
     let _ = crate::open::url(dir);
+    #[cfg(target_os = "ios")]
+    log::warn!("opening the downloads folder is not available on iOS");
 }
 
 /// Open the song's folder in Explorer with the file selected.
@@ -526,7 +528,7 @@ pub fn show_file(path: &Path) {
         .spawn();
     // Linux: the file manager's ShowItems selects it (Nautilus, Dolphin, Nemo, …);
     // without one, just open the folder.
-    #[cfg(all(unix, not(target_os = "macos")))]
+    #[cfg(all(unix, not(any(target_os = "macos", target_os = "ios"))))]
     {
         // dbus-send splits an array at commas: one in the name is escaped.
         let uri = url::Url::from_file_path(path)
@@ -548,6 +550,8 @@ pub fn show_file(path: &Path) {
             let _ = crate::open::url(dir);
         }
     }
+    #[cfg(target_os = "ios")]
+    log::warn!("opening downloaded files is not available on iOS");
 }
 
 /// Show an album's or playlist's downloads (`tracks`: its songs, when known): its own

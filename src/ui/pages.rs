@@ -682,7 +682,7 @@ fn cards_shelf(ui: &mut Ui, liked: &HashSet<String>, acts: &mut Vec<Action>, id:
     let (l, r) = arrive::item(ui, g, 0, 10.0, |ui| widgets::shelf_header_menu(ui, title, strap, thumb, Some(shelf_arrows(ui, id, false)), hide));
     let nudge = r as i32 - l as i32;
     let gap = 18.0;
-    let card_width = shelf_card_width(ui.available_width(), ui.ctx().content_rect().width(), cfg!(target_os = "android"));
+    let card_width = shelf_card_width(ui.available_width(), ui.ctx().content_rect().width(), cfg!(any(target_os = "android", target_os = "ios")));
     h_scroll(ui, id, nudge, cards.len(), card_width, gap, |ui| {
         ui.spacing_mut().item_spacing.x = 18.0;
         for (i, c) in cards.iter().enumerate() {
@@ -1754,9 +1754,20 @@ fn library(app: &mut App, ui: &mut Ui, tab: LibTab, now: f64) {
     // Downloads are on this computer; the rest is the account's.
     if !app.logged_in && tab != LibTab::Downloads {
         ui.add_space(10.0);
-        widgets::note(ui, crate::tr!("nav-library-sign-in"), egui::TextStyle::Body.resolve(ui.style()), theme::text_dim());
+        widgets::note(
+            ui,
+            if cfg!(target_os = "ios") {
+                crate::tr!("ios-account-unavailable")
+            } else {
+                crate::tr!("nav-library-sign-in")
+            },
+            egui::TextStyle::Body.resolve(ui.style()),
+            theme::text_dim(),
+        );
         ui.add_space(12.0);
-        if pill(ui, crate::tr!("settings-sign-in-with-google"), Some(icon::CIRCLE_USER), true).clicked() {
+        if !cfg!(target_os = "ios")
+            && pill(ui, crate::tr!("settings-sign-in-with-google"), Some(icon::CIRCLE_USER), true).clicked()
+        {
             app.start_sign_in(ui.ctx());
         }
         return;
@@ -1786,6 +1797,10 @@ fn library(app: &mut App, ui: &mut Ui, tab: LibTab, now: f64) {
             list(ui, &rows, &app.liked, h, true, plain, ListCtx { sel: &mut app.selection, find: &app.find, drag: &mut app.row_drag, movable: false, page: &app.page, own: false, album_artists: &[] }, &mut app.actions);
         }
         LibTab::Uploads => {
+            if cfg!(target_os = "ios") {
+                widgets::note(ui, crate::tr!("ios-feature-unavailable"), egui::TextStyle::Body.resolve(ui.style()), theme::text_dim());
+                return;
+            }
             ui.horizontal(|ui| {
                 if pill(ui, crate::tr!("nav-upload-music"), Some(icon::UPLOAD), true).clicked() {
                     app.pick_uploads(ui.ctx());
@@ -2546,6 +2561,12 @@ fn settings_search(app: &mut App, ui: &mut Ui) {
 
 /// Settings › Account: signing in and out, and which channel to use.
 fn settings_account(app: &mut App, ui: &mut Ui) {
+    if cfg!(target_os = "ios") {
+        settings_section(ui, tr!("settings-account"), None, None, |ui| {
+            widgets::note(ui, tr!("ios-account-unavailable"), theme::regular(13.0), theme::text_dim());
+        });
+        return;
+    }
     let busy = app.signing_in.load(Ordering::Relaxed);
     let (mut sign_in, mut sign_out) = (false, false);
     // Asked again now and then while Settings shows: a failed ask, or a channel made since.

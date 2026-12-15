@@ -1,0 +1,543 @@
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+		000000000000000000000101 = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000201;
+		};
+		000000000000000000000102 = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000204;
+		};
+		000000000000000000000103 = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000203;
+		};
+		000000000000000000000104 = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000206;
+		};
+		000000000000000000000105 = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000207;
+		};
+		000000000000000000000106 = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000208;
+		};
+		000000000000000000000107 = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000209;
+		};
+		000000000000000000000108 = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000210;
+		};
+		000000000000000000000109 = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000211;
+		};
+		000000000000000000000110 = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000212;
+		};
+		000000000000000000000111 = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000213;
+		};
+		000000000000000000000112 = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000214;
+		};
+		000000000000000000000113 = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000215;
+		};
+		000000000000000000000114 = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000216;
+		};
+		000000000000000000000115 = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000217;
+		};
+		000000000000000000000116 = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000218;
+		};
+		000000000000000000000117 = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000219;
+		};
+		000000000000000000000119 = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000221;
+		};
+		000000000000000000000120 = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000222;
+		};
+		000000000000000000000121 = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000223;
+		};
+		000000000000000000000201 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.c.objc;
+			path = main.m;
+			sourceTree = "<group>";
+		};
+		000000000000000000000202 = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = Info.plist;
+			sourceTree = "<group>";
+		};
+		000000000000000000000203 = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder.assetcatalog;
+			path = Assets.xcassets;
+			sourceTree = "<group>";
+		};
+		000000000000000000000204 = {
+			isa = PBXFileReference;
+			explicitFileType = archive.ar;
+			path = libytm_rs.a;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		000000000000000000000205 = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = Musicat.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		000000000000000000000206 = {
+			isa = PBXFileReference;
+			lastKnownFileType = wrapper.framework;
+			name = AVFAudio.framework;
+			path = System/Library/Frameworks/AVFAudio.framework;
+			sourceTree = SDKROOT;
+		};
+		000000000000000000000207 = {
+			isa = PBXFileReference;
+			lastKnownFileType = wrapper.framework;
+			name = AudioToolbox.framework;
+			path = System/Library/Frameworks/AudioToolbox.framework;
+			sourceTree = SDKROOT;
+		};
+		000000000000000000000208 = {
+			isa = PBXFileReference;
+			lastKnownFileType = wrapper.framework;
+			name = CoreAudio.framework;
+			path = System/Library/Frameworks/CoreAudio.framework;
+			sourceTree = SDKROOT;
+		};
+		000000000000000000000209 = {
+			isa = PBXFileReference;
+			lastKnownFileType = wrapper.framework;
+			name = CoreFoundation.framework;
+			path = System/Library/Frameworks/CoreFoundation.framework;
+			sourceTree = SDKROOT;
+		};
+		000000000000000000000210 = {
+			isa = PBXFileReference;
+			lastKnownFileType = wrapper.framework;
+			name = CoreGraphics.framework;
+			path = System/Library/Frameworks/CoreGraphics.framework;
+			sourceTree = SDKROOT;
+		};
+		000000000000000000000211 = {
+			isa = PBXFileReference;
+			lastKnownFileType = wrapper.framework;
+			name = CoreText.framework;
+			path = System/Library/Frameworks/CoreText.framework;
+			sourceTree = SDKROOT;
+		};
+		000000000000000000000212 = {
+			isa = PBXFileReference;
+			lastKnownFileType = wrapper.framework;
+			name = Foundation.framework;
+			path = System/Library/Frameworks/Foundation.framework;
+			sourceTree = SDKROOT;
+		};
+		000000000000000000000213 = {
+			isa = PBXFileReference;
+			lastKnownFileType = wrapper.framework;
+			name = Metal.framework;
+			path = System/Library/Frameworks/Metal.framework;
+			sourceTree = SDKROOT;
+		};
+		000000000000000000000214 = {
+			isa = PBXFileReference;
+			lastKnownFileType = wrapper.framework;
+			name = QuartzCore.framework;
+			path = System/Library/Frameworks/QuartzCore.framework;
+			sourceTree = SDKROOT;
+		};
+		000000000000000000000215 = {
+			isa = PBXFileReference;
+			lastKnownFileType = wrapper.framework;
+			name = Security.framework;
+			path = System/Library/Frameworks/Security.framework;
+			sourceTree = SDKROOT;
+		};
+		000000000000000000000216 = {
+			isa = PBXFileReference;
+			lastKnownFileType = wrapper.framework;
+			name = SystemConfiguration.framework;
+			path = System/Library/Frameworks/SystemConfiguration.framework;
+			sourceTree = SDKROOT;
+		};
+		000000000000000000000217 = {
+			isa = PBXFileReference;
+			lastKnownFileType = wrapper.framework;
+			name = UIKit.framework;
+			path = System/Library/Frameworks/UIKit.framework;
+			sourceTree = SDKROOT;
+		};
+		000000000000000000000218 = {
+			isa = PBXFileReference;
+			lastKnownFileType = wrapper.framework;
+			name = WebKit.framework;
+			path = System/Library/Frameworks/WebKit.framework;
+			sourceTree = SDKROOT;
+		};
+		000000000000000000000219 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.text-based-dylib-definition;
+			name = libz.tbd;
+			path = usr/lib/libz.tbd;
+			sourceTree = SDKROOT;
+		};
+		000000000000000000000221 = {
+			isa = PBXFileReference;
+			lastKnownFileType = wrapper.framework;
+			name = CFNetwork.framework;
+			path = System/Library/Frameworks/CFNetwork.framework;
+			sourceTree = SDKROOT;
+		};
+		000000000000000000000222 = {
+			isa = PBXFileReference;
+			lastKnownFileType = wrapper.framework;
+			name = CoreVideo.framework;
+			path = System/Library/Frameworks/CoreVideo.framework;
+			sourceTree = SDKROOT;
+		};
+		000000000000000000000223 = {
+			isa = PBXFileReference;
+			lastKnownFileType = wrapper.framework;
+			name = MediaPlayer.framework;
+			path = System/Library/Frameworks/MediaPlayer.framework;
+			sourceTree = SDKROOT;
+		};
+		000000000000000000000301 = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000201,
+				000000000000000000000202,
+				000000000000000000000203,
+				000000000000000000000302,
+				000000000000000000000303,
+			);
+			sourceTree = "<group>";
+		};
+		000000000000000000000302 = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000206,
+				000000000000000000000207,
+				000000000000000000000208,
+				000000000000000000000209,
+				000000000000000000000210,
+				000000000000000000000211,
+				000000000000000000000212,
+				000000000000000000000213,
+				000000000000000000000214,
+				000000000000000000000215,
+				000000000000000000000216,
+				000000000000000000000217,
+				000000000000000000000218,
+				000000000000000000000219,
+				000000000000000000000221,
+				000000000000000000000222,
+				000000000000000000000223,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		000000000000000000000303 = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000205,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		000000000000000000000401 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000101,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000402 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000102,
+				000000000000000000000104,
+				000000000000000000000105,
+				000000000000000000000106,
+				000000000000000000000107,
+				000000000000000000000108,
+				000000000000000000000109,
+				000000000000000000000110,
+				000000000000000000000111,
+				000000000000000000000112,
+				000000000000000000000113,
+				000000000000000000000114,
+				000000000000000000000115,
+				000000000000000000000116,
+				000000000000000000000117,
+				000000000000000000000119,
+				000000000000000000000120,
+				000000000000000000000121,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000403 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000103,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000404 = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = ();
+			inputPaths = (
+				"$(SRCROOT)/../Cargo.toml",
+				"$(SRCROOT)/../Cargo.lock",
+				"$(SRCROOT)/build-rust.sh",
+			);
+			name = "Build Rust library";
+			outputPaths = (
+				"$(BUILT_PRODUCTS_DIR)/libytm_rs.a",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "/bin/sh \"$SRCROOT/build-rust.sh\"\n";
+		};
+		000000000000000000000501 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 000000000000000000000602;
+			buildPhases = (
+				000000000000000000000404,
+				000000000000000000000401,
+				000000000000000000000402,
+				000000000000000000000403,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = Musicat;
+			productName = Musicat;
+			productReference = 000000000000000000000205;
+			productType = "com.apple.product-type.application";
+		};
+		000000000000000000000502 = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					000000000000000000000501 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = 000000000000000000000601;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 000000000000000000000301;
+			productRefGroup = 000000000000000000000303;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				000000000000000000000501,
+			);
+		};
+		000000000000000000000601 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000000000000701,
+				000000000000000000000702,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		000000000000000000000602 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000000000000703,
+				000000000000000000000704,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		000000000000000000000701 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		000000000000000000000702 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		000000000000000000000703 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_BITCODE = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "$(SRCROOT)/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.4.1;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lc++",
+					"-framework",
+					AVFAudio,
+					"-framework",
+					CFNetwork,
+					"-framework",
+					AudioToolbox,
+					"-framework",
+					CoreAudio,
+					"-framework",
+					CoreFoundation,
+					"-framework",
+					CoreGraphics,
+					"-framework",
+					CoreText,
+					"-framework",
+					CoreVideo,
+					"-framework",
+					Foundation,
+					"-framework",
+					Metal,
+					"-framework",
+					MediaPlayer,
+					"-framework",
+					QuartzCore,
+					"-framework",
+					Security,
+					"-framework",
+					SystemConfiguration,
+					"-framework",
+					UIKit,
+					"-framework",
+					WebKit,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = org.ytmrs.mobile.ios;
+				PRODUCT_NAME = Musicat;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		000000000000000000000704 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_BITCODE = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "$(SRCROOT)/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.4.1;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lc++",
+					"-framework",
+					AVFAudio,
+					"-framework",
+					CFNetwork,
+					"-framework",
+					AudioToolbox,
+					"-framework",
+					CoreAudio,
+					"-framework",
+					CoreFoundation,
+					"-framework",
+					CoreGraphics,
+					"-framework",
+					CoreText,
+					"-framework",
+					CoreVideo,
+					"-framework",
+					Foundation,
+					"-framework",
+					Metal,
+					"-framework",
+					MediaPlayer,
+					"-framework",
+					QuartzCore,
+					"-framework",
+					Security,
+					"-framework",
+					SystemConfiguration,
+					"-framework",
+					UIKit,
+					"-framework",
+					WebKit,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = org.ytmrs.mobile.ios;
+				PRODUCT_NAME = Musicat;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+	};
+	rootObject = 000000000000000000000502;
+}

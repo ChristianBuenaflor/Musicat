@@ -468,6 +468,15 @@ fn source_row(app: &mut App, ui: &mut Ui, e: &Entry, selected: bool, accent: Col
 }
 
 fn spotify_account_row(app: &mut App, ui: &mut Ui, account: &Account, compact: bool) {
+    if cfg!(target_os = "ios") {
+        setting_row(
+            ui,
+            crate::tr!("transfer-spotify-account"),
+            Some(crate::tr!("ios-account-unavailable")),
+            |_| {},
+        );
+        return;
+    }
     let xfer = app.transfer.clone();
     let busy = xfer.signing_in.load(Ordering::Relaxed);
     let (mut sign_in, mut sign_out) = (false, false);

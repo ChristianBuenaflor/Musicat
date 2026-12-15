@@ -1613,7 +1613,7 @@ fn cover_column(app: &mut App, ui: &mut Ui, col: Rect, track: &crate::model::Tra
 }
 
 fn landscape_transport(app: &mut App, ui: &mut Ui, rect: Rect) {
-    let button = if cfg!(target_os = "android") { 48.0 } else { 34.0 };
+    let button = if cfg!(any(target_os = "android", target_os = "ios")) { 48.0 } else { 34.0 };
     let gap = 4.0;
     let width = button * 5.0 + gap * 4.0;
     let mut row = ui.new_child(egui::UiBuilder::new().max_rect(rect).layout(egui::Layout::left_to_right(egui::Align::Center)));

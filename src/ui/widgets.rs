@@ -564,7 +564,7 @@ pub fn icon_button(ui: &mut Ui, glyph: char, size: f32, name: &str, active: bool
 
 /// `icon_button` that grows and turns on hover: `[scale, degrees]`.
 pub fn icon_button_turning(ui: &mut Ui, glyph: char, size: f32, name: &str, active: bool, hover: Option<[f32; 2]>) -> Response {
-    let d = (size + 16.0).max(if cfg!(target_os = "android") {
+    let d = (size + 16.0).max(if cfg!(any(target_os = "android", target_os = "ios")) {
         48.0
     } else {
         0.0
@@ -2167,7 +2167,7 @@ pub fn shelf_header_menu(ui: &mut Ui, title: &str, strap: Option<&str>, strap_th
         }
         // Keep the buttons' room free, so a long title wraps before them.
         let buttons = 2 * usize::from(arrows.is_some()) + usize::from(hide.is_some());
-        let button_width = if cfg!(target_os = "android") {
+        let button_width = if cfg!(any(target_os = "android", target_os = "ios")) {
             48.0
         } else {
             34.0

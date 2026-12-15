@@ -9,7 +9,7 @@ use super::App;
 impl App {
     /// Open the system file picker for songs to upload; it runs on its own thread.
     pub(super) fn pick_uploads(&self, ctx: &egui::Context) {
-        #[cfg(not(target_os = "android"))]
+        #[cfg(not(any(target_os = "android", target_os = "ios")))]
         {
             let (slot, ctx) = (self.picked_uploads.clone(), ctx.clone());
             std::thread::spawn(move || {
@@ -23,10 +23,10 @@ impl App {
                 }
             });
         }
-        #[cfg(target_os = "android")]
+        #[cfg(any(target_os = "android", target_os = "ios"))]
         {
             let _ = ctx;
-            log::warn!("upload file selection is not supported on Android yet");
+            log::warn!("upload file selection is not supported on mobile yet");
         }
     }
 
@@ -34,7 +34,7 @@ impl App {
     /// which also makes the picture a cover, for Edit playlist to show and send. Marked
     /// with the playlist it's for, so it never lands in another one's dialog.
     pub(super) fn pick_cover(&self, ctx: &egui::Context, playlist: String) {
-        #[cfg(not(target_os = "android"))]
+        #[cfg(not(any(target_os = "android", target_os = "ios")))]
         {
             let (slot, ctx) = (self.picked_cover.clone(), ctx.clone());
             std::thread::spawn(move || {
@@ -53,10 +53,10 @@ impl App {
                 }
             });
         }
-        #[cfg(target_os = "android")]
+        #[cfg(any(target_os = "android", target_os = "ios"))]
         {
             let _ = (ctx, playlist);
-            log::warn!("playlist picture selection is not supported on Android yet");
+            log::warn!("playlist picture selection is not supported on mobile yet");
         }
     }
 
@@ -79,58 +79,76 @@ impl App {
     }
 
     pub(super) fn start_spotify_sign_in(&self, ctx: &egui::Context) {
-        let xfer = self.transfer.clone();
-        if xfer.signing_in.swap(true, Ordering::Relaxed) {
+        #[cfg(target_os = "ios")]
+        {
+            let _ = ctx;
+            log::warn!("Spotify sign-in is unavailable in this iOS build");
             return;
         }
-        let (backend, ctx) = (self.backend.clone(), ctx.clone());
-        crate::login::spawn(
-            crate::login::Site::Spotify,
-            xfer.spotify_profile(),
-            move |outcome| {
-                match outcome {
-                    crate::login::Outcome::Cookie(c) => xfer.set_cookie(Some(c), &backend),
-                    crate::login::Outcome::Cancelled => {}
-                    crate::login::Outcome::Failed(e) => {
-                        backend.report_error(crate::tr!("login-spotify-failed", error = e.as_str()))
+        #[cfg(not(target_os = "ios"))]
+        {
+            let xfer = self.transfer.clone();
+            if xfer.signing_in.swap(true, Ordering::Relaxed) {
+                return;
+            }
+            let (backend, ctx) = (self.backend.clone(), ctx.clone());
+            crate::login::spawn(
+                crate::login::Site::Spotify,
+                xfer.spotify_profile(),
+                move |outcome| {
+                    match outcome {
+                        crate::login::Outcome::Cookie(c) => xfer.set_cookie(Some(c), &backend),
+                        crate::login::Outcome::Cancelled => {}
+                        crate::login::Outcome::Failed(e) => {
+                            backend.report_error(crate::tr!("login-spotify-failed", error = e.as_str()))
+                        }
                     }
-                }
-                xfer.signing_in.store(false, Ordering::Relaxed);
-                ctx.request_repaint();
-            },
-        );
+                    xfer.signing_in.store(false, Ordering::Relaxed);
+                    ctx.request_repaint();
+                },
+            );
+        }
     }
 
     pub(super) fn start_sign_in(&self, ctx: &egui::Context) {
-        if self.signing_in.swap(true, Ordering::Relaxed) {
+        #[cfg(target_os = "ios")]
+        {
+            let _ = ctx;
+            log::warn!("Google sign-in is unavailable in this iOS build");
             return;
         }
-        let (backend, busy, ctx) = (self.backend.clone(), self.signing_in.clone(), ctx.clone());
-        let done = move |outcome| {
-            match outcome {
-                crate::login::Outcome::Cookie(c) => backend.request(Req::SetCookie(c)),
-                crate::login::Outcome::Cancelled => {}
-                crate::login::Outcome::Failed(e) => {
-                    backend.report_error(crate::tr!("login-failed", error = e.as_str()))
-                }
+        #[cfg(not(target_os = "ios"))]
+        {
+            if self.signing_in.swap(true, Ordering::Relaxed) {
+                return;
             }
-            busy.store(false, Ordering::Relaxed);
-            ctx.request_repaint();
-        };
-        #[cfg(target_os = "android")]
-        crate::start_android_sign_in(move |result| {
-            done(match result {
-                Ok(Some(cookie)) => crate::login::Outcome::Cookie(cookie),
-                Ok(None) => crate::login::Outcome::Cancelled,
-                Err(error) => crate::login::Outcome::Failed(error),
+            let (backend, busy, ctx) = (self.backend.clone(), self.signing_in.clone(), ctx.clone());
+            let done = move |outcome| {
+                match outcome {
+                    crate::login::Outcome::Cookie(c) => backend.request(Req::SetCookie(c)),
+                    crate::login::Outcome::Cancelled => {}
+                    crate::login::Outcome::Failed(e) => {
+                        backend.report_error(crate::tr!("login-failed", error = e.as_str()))
+                    }
+                }
+                busy.store(false, Ordering::Relaxed);
+                ctx.request_repaint();
+            };
+            #[cfg(target_os = "android")]
+            crate::start_android_sign_in(move |result| {
+                done(match result {
+                    Ok(Some(cookie)) => crate::login::Outcome::Cookie(cookie),
+                    Ok(None) => crate::login::Outcome::Cancelled,
+                    Err(error) => crate::login::Outcome::Failed(error),
+                });
             });
-        });
-        #[cfg(not(target_os = "android"))]
-        crate::login::spawn(
-            crate::login::Site::Google,
-            self.backend.login_profile(),
-            done,
-        );
+            #[cfg(not(target_os = "android"))]
+            crate::login::spawn(
+                crate::login::Site::Google,
+                self.backend.login_profile(),
+                done,
+            );
+        }
     }
 }
 
