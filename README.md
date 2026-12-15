@@ -4,17 +4,15 @@
   <p><strong>A native YouTube Music player for Android.</strong></p>
   <p>Built with Rust, egui, and rodio. Lightweight and free of an embedded browser.</p>
   <p>
-    <a href="https://github.com/grapedjuice/ytm-rs/releases/latest"><img src="https://img.shields.io/github/v/release/grapedjuice/ytm-rs?style=flat-square&color=ff4e45" alt="Latest release"></a>
-    <a href="https://github.com/grapedjuice/ytm-rs/releases"><img src="https://img.shields.io/github/downloads/grapedjuice/ytm-rs/total?style=flat-square&color=ff4e45" alt="Downloads"></a>
+    <a href="https://github.com/ChristianBuenaflor/Musicat/releases/latest"><img src="https://img.shields.io/github/v/release/grapedjuice/ytm-rs?style=flat-square&color=ff4e45" alt="Latest release"></a>
+    <a href="https://github.com/ChristianBuenaflor/Musicat/releases"><img src="https://img.shields.io/github/downloads/grapedjuice/ytm-rs/total?style=flat-square&color=ff4e45" alt="Downloads"></a>
     <img src="https://img.shields.io/badge/platform-Android%2010%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 10 and later">
     <a href="LICENSE"><img src="https://img.shields.io/github/license/grapedjuice/ytm-rs?style=flat-square&color=333" alt="GPL-3.0 license"></a>
   </p>
   <p>
-    <a href="https://grapedjuice.github.io/ytm-rs/">Website</a> ·
-    <a href="https://github.com/grapedjuice/ytm-rs/releases/latest">Downloads</a> ·
+    <a href="https://github.com/ChristianBuenaflor/Musicat">Website</a> ·
+    <a href="https://github.com/ChristianBuenaflor/Musicat/releases">Downloads</a> ·
     <a href="PRIVACY.md">Privacy</a> ·
-    <a href="https://github.com/grapedjuice/ytm-rs/discussions">Discussions</a> ·
-    <a href="https://discord.gg/wj9ycNgHV6">Discord</a>
   </p>
 </div>
 
@@ -42,7 +40,7 @@ Android does not currently support changing the downloads folder, selecting file
 
 ## Install
 
-Download the APK from [the latest release](https://github.com/grapedjuice/ytm-rs/releases/latest). It requires Android 10 or later on an ARM64 device.
+Download the APK from [the latest release](https://github.com/ChristianBuenaflor/Musicat/releases/latest). It requires Android 10 or later on an ARM64 device.
 
 ## Get started
 
@@ -72,7 +70,7 @@ The Listen Together relay in `server/` is a separate Cloudflare Worker. The app 
 
 ## Contributing
 
-Bug reports and ideas are welcome in [GitHub Issues](https://github.com/grapedjuice/ytm-rs/issues); questions belong in [Discussions](https://github.com/grapedjuice/ytm-rs/discussions) or [Discord](https://discord.gg/wj9ycNgHV6). Before opening a pull request, read [`CONTRIBUTING.md`](CONTRIBUTING.md). Translation instructions are in [`TRANSLATING.md`](TRANSLATING.md).
+Bug reports and ideas are welcome in [GitHub Issues](https://github.com/ChristianBuenaflor/Musicat/issues). Before opening a pull request, read [`CONTRIBUTING.md`](CONTRIBUTING.md). Translation instructions are in [`TRANSLATING.md`](TRANSLATING.md).
 
 ## Acknowledgements
 
