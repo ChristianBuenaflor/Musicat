@@ -1,38 +1,8 @@
-// Embed the app icon into the Windows executable (Explorer, taskbar, shortcuts).
 fn main() {
-    println!("cargo:rerun-if-changed=assets/icon/icon.ico");
     theme_covers();
     theme_presets();
     lastfm_key();
-    // Recognize song's Core Audio tap is macOS 14.2 on: weakly, so the app still starts on
-    // older macOS, which it checks before tapping.
-    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos") {
-        println!("cargo:rustc-link-arg=-Wl,-weak_framework,CoreAudio");
-    }
-    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
-        if std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {
-            // Export `RTSSHooksCompatibility` from the executable so RTSS can read it.
-            println!("cargo:rustc-link-arg=/EXPORT:RTSSHooksCompatibility,DATA");
-        }
-        winresource::WindowsResource::new()
-            .set_icon("assets/icon/icon.ico")
-            .set_manifest(MANIFEST)
-            .compile()
-            .expect("failed to embed Windows icon");
-    }
 }
-
-// The segment heap returns freed memory to the OS far more readily than the default
-// NT heap, which keeps the resident footprint down after bursts (images, JSON).
-const MANIFEST: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
-  <application xmlns="urn:schemas-microsoft-com:asm.v3">
-    <windowsSettings>
-      <heapType xmlns="http://schemas.microsoft.com/SMI/2020/WindowsSettings">SegmentHeap</heapType>
-    </windowsSettings>
-  </application>
-</assembly>
-"#;
 
 // The Last.fm API key and secret, from YTM_LASTFM_API_KEY and YTM_LASTFM_API_SECRET
 // (GitHub secrets in release builds). They're XORed with random bytes made for this

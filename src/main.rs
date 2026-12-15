@@ -1,3 +1,6 @@
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+compile_error!("Musicat supports Android and iOS only");
+
 // First: its tr! is used everywhere after.
 #[macro_use]
 mod i18n;
@@ -35,8 +38,6 @@ mod login;
 mod lyrics;
 mod lyrics_cache;
 mod m4a;
-#[cfg(target_os = "macos")]
-mod macos;
 mod media;
 mod model;
 mod node;
@@ -450,11 +451,6 @@ pub(crate) fn finish_android_activity() {
             log::error!("android: couldn't finish activity: {error:?}");
         }
     }));
-}
-
-#[cfg(all(not(target_os = "android"), not(target_os = "ios")))]
-pub fn desktop_main() -> eframe::Result {
-    run(None)
 }
 
 #[cfg(target_os = "ios")]

@@ -63,10 +63,7 @@
     <p class="jam__eyebrow">Listen together</p>
     <h1>Join the jam</h1>
     <ol class="jam__code" id="code" aria-label="Room code"></ol>
-    <div class="jam__actions">
-      <a class="btn btn--primary btn--lg" id="open" href="#">Open in Musicat</a>
-    </div>
-    <p>Don't have Musicat? <a class="inline" href="https://github.com/grapedjuice/ytm-rs/releases/latest" rel="noopener">Download it</a> for Windows, macOS or Linux, then open this link again. On macOS, type the code under <strong>Listen together</strong> instead.</p>
+    <p>Open Musicat and enter this room code under <strong>Listen together</strong>.</p>
     <p class="jam__hint">If Musicat is already open, you can also type the code under <strong>Listen together</strong>.</p>
   </div>
 
@@ -97,12 +94,6 @@
     li.textContent = ch;
     list.appendChild(li);
   });
-  var app = 'ytm-rs://jam/' + code;
-  var open = document.getElementById('open');
-  open.href = app;
-  open.addEventListener('click', function (e) { e.preventDefault(); location.href = app; });
-  // ytm-rs is a Windows app; elsewhere an unknown scheme only shows an error.
-  if (/Windows/i.test(navigator.userAgent)) location.href = app;
 })();
 </script>
 </body>

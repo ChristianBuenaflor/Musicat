@@ -1,12 +1,12 @@
 <div align="center">
   <img src="assets/icon/musicat-mark.png" alt="Musicat logo" width="88">
   <h1>Musicat</h1>
-  <p><strong>A native YouTube Music player for Android.</strong></p>
+  <p><strong>A native YouTube Music player for Android and iOS.</strong></p>
   <p>Built with Rust, egui, and rodio. Lightweight and free of an embedded browser.</p>
   <p>
     <a href="https://github.com/ChristianBuenaflor/Musicat/releases/latest"><img src="https://img.shields.io/github/v/release/grapedjuice/ytm-rs?style=flat-square&color=ff4e45" alt="Latest release"></a>
     <a href="https://github.com/ChristianBuenaflor/Musicat/releases"><img src="https://img.shields.io/github/downloads/grapedjuice/ytm-rs/total?style=flat-square&color=ff4e45" alt="Downloads"></a>
-    <img src="https://img.shields.io/badge/platform-Android%2010%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 10 and later">
+    <img src="https://img.shields.io/badge/platform-Android%20%7C%20iOS-3DDC84?style=flat-square" alt="Android and iOS">
     <a href="LICENSE"><img src="https://img.shields.io/github/license/grapedjuice/ytm-rs?style=flat-square&color=333" alt="GPL-3.0 license"></a>
   </p>
   <p>
@@ -22,7 +22,7 @@
 
 ## About
 
-Musicat is an open-source YouTube Music client with a native interface and audio player. Browse and search without signing in; sign in with Google to access your home feed, library, likes, and history.
+Musicat is an open-source YouTube Music client with a native interface and audio player. Browse and search without signing in; on Android, sign in with Google to access your home feed, library, likes, and history.
 
 ## Features
 
@@ -30,17 +30,18 @@ Musicat is an open-source YouTube Music client with a native interface and audio
 - **Playback:** Queue, autoplay, gapless playback, crossfade, shuffle, Smart shuffle, song radio, repeat, sleep timer, A-B repeat, and skip silence.
 - **Lyrics:** Synchronized karaoke lyrics, romanization, translations, and per-song timing adjustments.
 - **Appearance:** Light and dark themes, customizable accent colors, bundled or installed fonts, and animated Now Playing backgrounds.
-- **Audio:** 10-band equalizer, normalization, playback speed, pitch control, and Android media controls.
+- **Audio:** 10-band equalizer, normalization, playback speed, pitch control, and system media controls.
 - **Downloads:** Save songs with tags, artwork, and available lyrics for offline playback. Organize downloads by album or playlist.
 - **Listen together:** Share a jam with up to 16 listeners. The host can control playback and decide whether guests can add songs.
 - **Connections:** Spotify playlist and Liked Songs transfer, Last.fm and ListenBrainz scrobbling, and Discord Rich Presence.
 - **Android:** Native ARM64 app for Android 10 and later, with touch-friendly portrait and landscape layouts.
+- **iOS:** Native iPhone and iPad app using the shared Rust player. Sign-in and file picking are not available in the current iOS build.
 
-Android does not currently support changing the downloads folder, selecting files for uploads or playlist covers, or Chromecast.
+The iOS Xcode project is for local testing; iOS distribution is not configured.
 
 ## Install
 
-Download the APK from [the latest release](https://github.com/ChristianBuenaflor/Musicat/releases/latest). It requires Android 10 or later on an ARM64 device.
+Download the Android APK from [the latest release](https://github.com/ChristianBuenaflor/Musicat/releases/latest). It requires Android 10 or later on an ARM64 device. To build iOS locally, follow the [iOS guide](ios/README.md) on a Mac with Xcode.
 
 ## Get started
 
@@ -52,7 +53,7 @@ See [Privacy](PRIVACY.md) for what services the app connects to and why. Update 
 
 ## Build from source
 
-See the [Android build guide](android/README.md) for SDK requirements and APK build instructions.
+See the [Android build guide](android/README.md) for SDK and APK instructions, or the [iOS guide](ios/README.md) for local Xcode testing.
 
 ### Optional integrations
 

@@ -25,8 +25,8 @@ body:
     id: os
     attributes:
       label: Operating system
-      description: If it's about one platform or desktop.
-      placeholder: "Linux, GNOME on Wayland"
+      description: If it's about a specific mobile platform or device.
+      placeholder: "Android 15 / Pixel 8"
   - type: checkboxes
     id: pr
     attributes:

@@ -1,7 +1,7 @@
 {
   "name": "Musicat",
   "short_name": "Musicat",
-  "description": "A fast, native YouTube Music desktop app written in Rust.",
+  "description": "A native YouTube Music app for Android and iOS, written in Rust.",
   "start_url": "./",
   "display": "browser",
   "background_color": "#0b0707",

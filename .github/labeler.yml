@@ -37,7 +37,7 @@
 "area: interface":
   - changed-files:
       - any-glob-to-any-file:
-          - "src/{appicon,art,backdrop,bidi,canvas,dock_icon,fullscreen,hotkeys,images,macos,preset,renderer,rtss,shader,theme,tray}.rs"
+          - "src/{appicon,art,backdrop,bidi,canvas,fullscreen,hotkeys,images,preset,renderer,rtss,shader,theme}.rs"
           - "src/ui/{arrive,autoscroll,bar_swipe,colorpick,comments,dev,hotkeys,mini,nowplaying,pace,palette,row_drag,shell,titlebar,vector,wheel}.rs"
           - assets/themes/**
 
@@ -68,7 +68,7 @@
       - any-glob-to-any-file:
           - "src/{autostart,update}.rs"
           - src/ui/notes.rs
-          - "{installer/**,linux/**,macos/**,flake.nix,.github/workflows/release.yml}"
+          - "{android/**,ios/**,.github/workflows/mobile.yml}"
 
 "area: website":
   - changed-files:

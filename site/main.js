@@ -488,7 +488,7 @@ void main(){
   }));
 
   /* ---------------- live GitHub data ---------------- */
-  const REPO = "grapedjuice/ytm-rs";
+  const REPO = "ChristianBuenaflor/YTMrs-mobile";
   const cached = (key, url) => {
     try {
       const hit = JSON.parse(sessionStorage.getItem(key) || "null");
@@ -525,14 +525,8 @@ void main(){
   loadStars();
   document.addEventListener("visibilitychange", () => { if (!document.hidden) loadStars(); });
   addEventListener("focus", loadStars);
-  // The visitor's own platform leads: the hero button names it and its download card is highlighted.
-  const ua = navigator.userAgentData?.platform || navigator.platform || navigator.userAgent;
-  const os = /iPhone|iPad|Android/i.test(navigator.userAgent) ? null : /mac/i.test(ua) ? "macos" : /win/i.test(ua) ? "windows" : /linux|x11/i.test(ua) ? "linux" : null;
-  if (os) {
-    const name = { windows: "Windows", macos: "macOS", linux: "Linux" }[os];
-    $$("[data-os-label]").forEach((el) => (el.textContent = `Download for ${name}`));
-    $$(`[data-os="${os}"]`).forEach((el) => el.classList.add("is-yours"));
-  }
+  const platform = /Android/i.test(navigator.userAgent) ? "android" : /iPhone|iPad/i.test(navigator.userAgent) ? "ios" : null;
+  if (platform) $$(`[data-os="${platform}"]`).forEach((el) => el.classList.add("is-yours"));
   // The last release we saw (tag and date) is shown at once; with nothing saved the version, date and
   // "is out" chip stay hidden until the fetch lands, and stay hidden if it fails.
   const showRelease = (tag, published) => {
@@ -554,22 +548,12 @@ void main(){
     try { localStorage.setItem("ytmrs-release-seen", JSON.stringify({ tag: rel.tag_name, at: rel.published_at || null, savedAt: Date.now() })); } catch {}
     const assets = rel.assets || [];
     const find = (re) => assets.find((a) => re.test(a.name));
-    const builds = {
-      windows: { x86: find(/setup-[\d.]+\.exe$/i), arm: find(/setup-[\d.]+-arm64\.exe$/i) },
-      macos: { arm: find(/setup-[\d.]+-macos-aarch64\.dmg$/i), x86: find(/setup-[\d.]+-macos-x86_64\.dmg$/i) },
-    };
+    const apk = find(/(?:musicat.*|app-debug)\.apk$/i);
     const show = (os, file) => {
       if (!file) return;
       $$(`[data-os="${os}"]`).forEach((a) => (a.href = file.browser_download_url));
       $$(`[data-size="${os}"]`).forEach((el) => (el.textContent = `${(file.size / 1048576).toFixed(1)} MB`));
     };
-    // Macs default to Apple silicon, everything else to x64; Chromium reports the CPU and corrects it.
-    show("windows", builds.windows.x86);
-    show("macos", builds.macos.arm);
-    // Linux keeps the releases page: its card names formats (.deb, .rpm, Arch, AppImage) that no single file matches.
-    navigator.userAgentData?.getHighEntropyValues?.(["architecture"]).then((h) => {
-      if (os === "windows" && h.architecture === "arm") show("windows", builds.windows.arm);
-      if (os === "macos" && h.architecture === "x86") show("macos", builds.macos.x86);
-    }).catch(() => {});
+    show("android", apk);
   }).catch(() => {});
 })();
